@@ -9,22 +9,32 @@
   {
     "context": "Workspace",
     "bindings": {
-      // "shift shift": "file_finder::Toggle"
+      "shift shift": "file_finder::Toggle",
     },
   },
   {
     "context": "Editor && vim_mode == insert",
     "bindings": {
       "j j": "vim::NormalBefore",
+      "j k": "vim::NormalBefore"
     },
+  },
+  {
+    "context": "Pane",
+    "bindings": {}
   },
   {
     "context": "Editor && vim_mode == normal",
     "bindings": {
+      "space f": "file_finder::Toggle",
+      "space r": "buffer_search::DeployReplace",
+      "space s": "pane::DeploySearch",
+      "space b d": "pane::CloseActiveItem",
+      "space b o": "pane::CloseOtherItems",
+      "space e": "vim::ToggleProjectPanelFocus",
       ";": "command_palette::Toggle",
       "shift-h": "pane::ActivatePreviousItem",
       "shift-l": "pane::ActivateNextItem",
-      // "j k": "vim::NormalBefore"
     },
   },
 ]

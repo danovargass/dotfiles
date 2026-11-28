@@ -1,15 +1,14 @@
 return {
   {
-    "LazyVim/LazyVim",
-    opts = {
-      colorscheme = "catppuccin",
-    },
+    "rebelot/kanagawa.nvim",
+    lazy = false,
+    priority = 1000,
+    opts = {},
   },
   {
-    "catppuccin/nvim",
-    name = "catppuccin",
+    "LazyVim/LazyVim",
     opts = {
-      flavour = "mocha",
+      colorscheme = "kanagawa-dragon",
     },
   },
 }

@@ -7,23 +7,41 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "autosave": "on_focus_change",
+  "collaboration_panel": {
+    "button": false
+  },
+  "edit_predictions": {
+    "provider": "ollama",
+    "ollama": {
+      "model": "qwen3.5:9b",
+      "api_url": "http://localhost:11434",
+    },
+  },
+  "context_servers": {
+    "mcp-server-playwright": {
+      "enabled": true,
+      "remote": false,
+      "settings": {},
+    },
+  },
   "zoomed_padding": true,
   "cli_default_open_behavior": "new_window",
   "agent": {
     "play_sound_when_agent_done": "when_hidden",
     "favorite_models": [],
     "model_parameters": [],
-    "enable_feedback": false
+    "enable_feedback": false,
   },
   "debugger": {
-    "dock": "right"
+    "dock": "right",
   },
   "use_system_window_tabs": false,
   "bottom_dock_layout": "contained",
   "tab_bar": {
     "show_tab_bar_buttons": true,
     "show_nav_history_buttons": true,
-    "show": true
+    "show": true,
   },
   "title_bar": {
     "show_onboarding_banner": false,
@@ -31,54 +49,67 @@
     "show_user_menu": true,
     "show_branch_status_icon": false,
     "show_branch_name": true,
-    "show_project_items": false
+    "show_project_items": false,
   },
   "search": {
-    "button": false
+    "button": false,
   },
   "diagnostics": {
-    "button": false
+    "button": false,
   },
   "terminal": {
+    "font_size": 13.0,
     "dock": "left",
-    "button": false
+    "font_family": "JetBrainsMono Nerd Font"
   },
   "status_bar": {
     "show_active_file": false,
-    "active_language_button": false
+    "active_language_button": false,
   },
   "project_panel": {
     "starts_open": false,
     "default_width": 240.0,
-    "button": false
   },
   "prettier": {
-    "allowed": true
+    "allowed": true,
   },
   "relative_line_numbers": "enabled",
   "which_key": {
-    "enabled": true
+    "enabled": true,
   },
-  "autosave": "on_focus_change",
   "buffer_line_height": "comfortable",
   "agent_servers": {
     "claude-acp": {
-      "type": "registry"
-    }
+      "type": "registry",
+    },
   },
   "telemetry": {
     "diagnostics": true,
-    "metrics": false
+    "metrics": false,
   },
   "session": {
-    "trust_all_worktrees": false
+    "trust_all_worktrees": false,
   },
   "vim_mode": true,
-  "ui_font_size": 15.0,
-  "buffer_font_size": 15,
+  "ui_font_size": 14.0,
+  "buffer_font_size": 13,
   "theme": {
     "mode": "system",
-    "light": "One Light",
-    "dark": "One Dark",
+    "light": "Kanagawa Lotus",
+    "dark": "Kanagawa Dragon",
   },
+  "languages": {
+    "Java": {
+      "format_on_save": "on",
+      "formatter": "language_server"
+    },
+    "JSON": {
+      "format_on_save": "on",
+      "formatter": "language_server"
+    },
+    "JSONC": {
+      "format_on_save": "on",
+      "formatter": "language_server"
+    }
+  }
 }
