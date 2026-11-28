@@ -96,6 +96,7 @@ vim.pack.add({
   gh("rebelot/kanagawa.nvim"),
   gh("echasnovski/mini.icons"),
   gh("echasnovski/mini.statusline"),
+  gh("echasnovski/mini.tabline"),
 
   -- Explorer, Picker, LazyGit & Buffer Deletion
   gh("folke/snacks.nvim"),
@@ -164,6 +165,15 @@ require("kanagawa").setup({
       SnacksPickerTitle = { bg = "none", fg = special, bold = true },
       WhichKeyNormal = { bg = "none" },
       WhichKeyBorder = { bg = "none", fg = float_border },
+      TabLineFill = { bg = "none" },
+      MiniTablineFill = { bg = "none" },
+      MiniTablineCurrent = { fg = theme.ui.fg, bg = theme.ui.bg_p2, bold = true },
+      MiniTablineModifiedCurrent = { fg = special, bg = theme.ui.bg_p2, bold = true },
+      MiniTablineVisible = { fg = theme.ui.fg_dim, bg = theme.ui.bg_p1 },
+      MiniTablineModifiedVisible = { fg = special, bg = theme.ui.bg_p1 },
+      MiniTablineHidden = { fg = theme.ui.fg_dim, bg = "none" },
+      MiniTablineModifiedHidden = { fg = special, bg = "none" },
+      MiniTablineTabpagesection = { fg = theme.ui.bg, bg = special, bold = true },
     }
   end,
 })
@@ -267,8 +277,9 @@ local mini_icons = require("mini.icons")
 mini_icons.setup()
 mini_icons.mock_nvim_web_devicons()
 
--- mini.statusline dynamically derives highlights from the active colorscheme
+-- mini.statusline and mini.tabline derive highlights from the active colorscheme
 require("mini.statusline").setup({ use_icons = true })
+require("mini.tabline").setup({ show_icons = true, tabpage_section = "right" })
 
 -- ============================================================================
 -- 5. Explorer, Picker, LazyGit & Buffer Management (snacks.nvim)

@@ -145,6 +145,34 @@ M.entries = {
     desc = "Next buffer",
     category = "Core / Navigation",
   },
+  {
+    mode = "n",
+    lhs = "<C-h>",
+    rhs = "<C-w>h",
+    desc = "Focus left window / explorer",
+    category = "Core / Navigation",
+  },
+  {
+    mode = "n",
+    lhs = "<C-j>",
+    rhs = "<C-w>j",
+    desc = "Focus lower window",
+    category = "Core / Navigation",
+  },
+  {
+    mode = "n",
+    lhs = "<C-k>",
+    rhs = "<C-w>k",
+    desc = "Focus upper window",
+    category = "Core / Navigation",
+  },
+  {
+    mode = "n",
+    lhs = "<C-l>",
+    rhs = "<C-w>l",
+    desc = "Focus right window",
+    category = "Core / Navigation",
+  },
 
   -- =========================================================================
   -- Files, Search & Layout

@@ -49,6 +49,10 @@
       "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
       "src": "https://github.com/echasnovski/mini.surround"
     },
+    "mini.tabline": {
+      "rev": "a80f976fa3227bc2ca2db6ab0bfc470c3104babb",
+      "src": "https://github.com/echasnovski/mini.tabline"
+    },
     "nvim-jdtls": {
       "rev": "6e9d953f0b82bccdb834cfde0e893f3119c22592",
       "src": "https://github.com/mfussenegger/nvim-jdtls"
