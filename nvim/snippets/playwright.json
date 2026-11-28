@@ -1,0 +1,45 @@
+{
+  "Playwright Test": {
+    "prefix": "pwtest",
+    "description": "Create a Playwright test block",
+    "body": [
+      "test('${1:should do something}', async ({ ${2:page} }) => {",
+      "\t$0",
+      "});"
+    ]
+  },
+  "Playwright Describe": {
+    "prefix": "pwdesc",
+    "description": "Create a Playwright test.describe block",
+    "body": [
+      "test.describe('${1:feature}', () => {",
+      "\t$0",
+      "});"
+    ]
+  },
+  "Playwright Step": {
+    "prefix": "pwstep",
+    "description": "Create a Playwright test.step block",
+    "body": [
+      "await test.step('${1:step description}', async () => {",
+      "\t$0",
+      "});"
+    ]
+  },
+  "Playwright BeforeEach": {
+    "prefix": "pwbefore",
+    "description": "Create a Playwright test.beforeEach hook",
+    "body": [
+      "test.beforeEach(async ({ ${1:page} }) => {",
+      "\t$0",
+      "});"
+    ]
+  },
+  "Playwright Expect": {
+    "prefix": "pwexp",
+    "description": "Create a Playwright async expect assertion",
+    "body": [
+      "await expect(${1:page.getByRole('${2:button}')}).${3:toBeVisible}();$0"
+    ]
+  }
+}
