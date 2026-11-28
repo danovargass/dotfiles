@@ -156,6 +156,7 @@ require("snacks").setup({
   },
   lazygit = { enabled = true },
   bufdelete = { enabled = true },
+  notifier = { enabled = true },
 })
 
 -- ============================================================================
@@ -217,6 +218,7 @@ local ts_parsers = {
   "c_sharp",
   "json",
   "markdown",
+  "regex",
   "vim",
   "vimdoc",
 }
@@ -327,6 +329,26 @@ require("mason-lspconfig").setup({
   ensure_installed = lsp_servers,
   automatic_enable = false, -- Enabled explicitly via vim.lsp.enable below
 })
+
+-- Auto-ensure formatters via mason-registry on startup (no extra plugin needed)
+local mason_tools = {
+  "stylua",
+  "prettierd",
+  "shfmt",
+  "sql-formatter",
+  "clang-format",
+  "csharpier",
+}
+
+local mason_registry = require("mason-registry")
+mason_registry.refresh(function()
+  for _, name in ipairs(mason_tools) do
+    local ok, pkg = pcall(mason_registry.get_package, name)
+    if ok and not pkg:is_installed() then
+      pkg:install()
+    end
+  end
+end)
 
 -- Share blink.cmp capabilities with all LSP servers
 vim.lsp.config("*", {
