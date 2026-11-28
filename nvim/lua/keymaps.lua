@@ -6,7 +6,7 @@
 --   desc      : string             (shown in which-key and <leader>? popup)
 --   category  : string             (grouping header in <leader>? popup)
 --   os        : "mac" | "win" | "linux"? (optional OS guard)
---   lsp       : boolean?           (true => registered buffer-locally on LspAttach)
+--   lsp       : boolean | string?  (true => all LSPs; "<client>" => only that LSP on LspAttach)
 --   info_only : boolean?           (true => displayed in <leader>? without remapping)
 --   opts      : table?             (extra vim.keymap.set options)
 
@@ -371,6 +371,64 @@ M.entries = {
   },
 
   -- =========================================================================
+  -- Java (Buffer-Local on jdtls attach)
+  -- =========================================================================
+  {
+    mode = "n",
+    lhs = "<leader>co",
+    rhs = function()
+      require("jdtls").organize_imports()
+    end,
+    desc = "Java: Organize imports",
+    category = "Java (jdtls)",
+    lsp = "jdtls",
+  },
+  {
+    mode = "n",
+    lhs = "<leader>cv",
+    rhs = function()
+      require("jdtls").extract_variable()
+    end,
+    desc = "Java: Extract variable",
+    category = "Java (jdtls)",
+    lsp = "jdtls",
+  },
+  {
+    mode = "x",
+    lhs = "<leader>cv",
+    rhs = "<Esc><Cmd>lua require('jdtls').extract_variable(true)<CR>",
+    desc = "Java: Extract variable (selection)",
+    category = "Java (jdtls)",
+    lsp = "jdtls",
+  },
+  {
+    mode = "n",
+    lhs = "<leader>cC",
+    rhs = function()
+      require("jdtls").extract_constant()
+    end,
+    desc = "Java: Extract constant",
+    category = "Java (jdtls)",
+    lsp = "jdtls",
+  },
+  {
+    mode = "x",
+    lhs = "<leader>cC",
+    rhs = "<Esc><Cmd>lua require('jdtls').extract_constant(true)<CR>",
+    desc = "Java: Extract constant (selection)",
+    category = "Java (jdtls)",
+    lsp = "jdtls",
+  },
+  {
+    mode = "x",
+    lhs = "<leader>cm",
+    rhs = "<Esc><Cmd>lua require('jdtls').extract_method(true)<CR>",
+    desc = "Java: Extract method (selection)",
+    category = "Java (jdtls)",
+    lsp = "jdtls",
+  },
+
+  -- =========================================================================
   -- Fallback Terminal (for machines without Herdr)
   -- =========================================================================
   {
@@ -389,6 +447,23 @@ M.entries = {
     rhs = [[<C-\><C-n><C-w>h]],
     desc = "Exit terminal mode & focus left window",
     category = "Fallback Terminal",
+  },
+
+  -- =========================================================================
+  -- UI & Appearance
+  -- =========================================================================
+  {
+    mode = "n",
+    lhs = "<leader>ut",
+    rhs = function()
+      vim.o.background = vim.o.background == "dark" and "light" or "dark"
+      vim.notify(
+        "Theme: " .. (vim.o.background == "light" and "Kanagawa Lotus (light)" or "Kanagawa Dragon (dark)"),
+        vim.log.levels.INFO
+      )
+    end,
+    desc = "Toggle Dark/Light Theme",
+    category = "UI & Appearance",
   },
 
   -- =========================================================================
@@ -453,9 +528,11 @@ function M.setup(opts)
 end
 
 --- Register buffer-local LSP keymaps for the attached buffer.
-function M.setup_lsp(bufnr)
+function M.setup_lsp(bufnr, client)
   for _, entry in ipairs(M.active_entries()) do
-    if entry.lsp and not entry.info_only and entry.rhs ~= nil then
+    local matches_lsp = entry.lsp == true
+      or (type(entry.lsp) == "string" and client and client.name == entry.lsp)
+    if matches_lsp and not entry.info_only and entry.rhs ~= nil then
       local map_opts = vim.tbl_extend("force", {
         buffer = bufnr,
         silent = true,

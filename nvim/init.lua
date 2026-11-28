@@ -93,7 +93,7 @@ end
 
 vim.pack.add({
   -- Theme & UI
-  gh("folke/tokyonight.nvim"),
+  gh("rebelot/kanagawa.nvim"),
   gh("echasnovski/mini.icons"),
   gh("echasnovski/mini.statusline"),
 
@@ -112,6 +112,7 @@ vim.pack.add({
   gh("neovim/nvim-lspconfig"),
   gh("mason-org/mason.nvim"),
   gh("mason-org/mason-lspconfig.nvim"),
+  gh("mfussenegger/nvim-jdtls"),
   gh("stevearc/conform.nvim"),
 
   -- Completion & Snippets (pinned ^1 so blink.cmp fetches prebuilt Rust binary)
@@ -126,19 +127,147 @@ vim.pack.add({
 })
 
 -- ============================================================================
--- 4. Theme & UI
+-- 4. Theme & UI (Kanagawa Dragon Dark / Kanagawa Lotus Light)
 -- ============================================================================
-require("tokyonight").setup({
-  style = "night",
-  transparent = false,
+require("kanagawa").setup({
+  transparent = true,
   terminal_colors = true,
+  theme = "dragon",
+  background = {
+    dark = "dragon",
+    light = "lotus",
+  },
+  colors = {
+    theme = {
+      all = {
+        ui = {
+          bg_gutter = "none",
+        },
+      },
+    },
+  },
+  overrides = function(colors)
+    local theme = colors.theme
+    local float_border = (theme.ui and theme.ui.float and theme.ui.float.fg_border) or "#716e61"
+    local special = (theme.ui and theme.ui.special) or "#c4b28a"
+    return {
+      NormalFloat = { bg = "none" },
+      FloatBorder = { bg = "none", fg = float_border },
+      FloatTitle = { bg = "none", fg = special, bold = true },
+      NormalDark = { fg = theme.ui.fg_dim, bg = "none" },
+      Pmenu = { fg = theme.ui.shade0, bg = theme.ui.bg_p1 },
+      PmenuSel = { fg = "none", bg = theme.ui.bg_p2 },
+      PmenuSbar = { bg = theme.ui.bg_m1 },
+      PmenuThumb = { bg = theme.ui.bg_p2 },
+      SnacksPickerNormal = { bg = "none" },
+      SnacksPickerBorder = { bg = "none", fg = float_border },
+      SnacksPickerTitle = { bg = "none", fg = special, bold = true },
+      WhichKeyNormal = { bg = "none" },
+      WhichKeyBorder = { bg = "none", fg = float_border },
+    }
+  end,
 })
-vim.cmd.colorscheme("tokyonight")
+
+local applying_theme = false
+local active_kanagawa_variant = nil
+
+local function apply_kanagawa_theme()
+  if applying_theme then
+    return
+  end
+  local target = vim.o.background == "light" and "kanagawa-lotus" or "kanagawa-dragon"
+  if active_kanagawa_variant == target and vim.g.colors_name == "kanagawa" then
+    return
+  end
+  applying_theme = true
+  local ok, err = pcall(function()
+    vim.cmd.colorscheme(target)
+    active_kanagawa_variant = target
+  end)
+  applying_theme = false
+  if not ok then
+    vim.notify("Failed to apply Kanagawa theme: " .. tostring(err), vim.log.levels.WARN)
+  end
+end
+
+local last_os_bg = nil
+
+local function parse_mac_appearance(res)
+  if res and res.code == 0 and (res.stdout or ""):match("Dark") then
+    return "dark"
+  end
+  return "light"
+end
+
+local function sync_mac_appearance(async)
+  if vim.fn.has("mac") ~= 1 or vim.fn.executable("defaults") ~= 1 then
+    return
+  end
+  local cmd = { "defaults", "read", "-g", "AppleInterfaceStyle" }
+  if async then
+    vim.system(cmd, { text = true }, function(res)
+      local os_bg = parse_mac_appearance(res)
+      if os_bg ~= last_os_bg then
+        last_os_bg = os_bg
+        vim.schedule(function()
+          if vim.o.background ~= os_bg then
+            vim.o.background = os_bg
+          end
+          apply_kanagawa_theme()
+        end)
+      end
+    end)
+  else
+    local ok, res = pcall(function()
+      return vim.system(cmd, { text = true }):wait(500)
+    end)
+    if ok and res then
+      local os_bg = parse_mac_appearance(res)
+      last_os_bg = os_bg
+      vim.o.background = os_bg
+    end
+  end
+end
+
+local theme_group = vim.api.nvim_create_augroup("KanagawaAutoTheme", { clear = true })
+vim.api.nvim_create_autocmd("OptionSet", {
+  group = theme_group,
+  pattern = "background",
+  nested = true,
+  callback = apply_kanagawa_theme,
+})
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = theme_group,
+  nested = true,
+  callback = function(ev)
+    if applying_theme then
+      return
+    end
+    local name = ev.match or vim.g.colors_name or ""
+    if name:match("^kanagawa") then
+      active_kanagawa_variant = vim.o.background == "light" and "kanagawa-lotus" or "kanagawa-dragon"
+    end
+  end,
+})
+
+if vim.fn.has("mac") == 1 then
+  vim.api.nvim_create_autocmd("FocusGained", {
+    group = theme_group,
+    callback = function()
+      sync_mac_appearance(true)
+    end,
+  })
+end
+
+sync_mac_appearance(false)
+apply_kanagawa_theme()
 
 local mini_icons = require("mini.icons")
 mini_icons.setup()
 mini_icons.mock_nvim_web_devicons()
 
+-- mini.statusline dynamically derives highlights from the active colorscheme
 require("mini.statusline").setup({ use_icons = true })
 
 -- ============================================================================
@@ -154,7 +283,24 @@ require("snacks").setup({
       explorer = { hidden = true },
     },
   },
-  lazygit = { enabled = true },
+  lazygit = {
+    enabled = true,
+    configure = true,
+    theme = {
+      activeBorderColor = { fg = "MatchParen", bold = true },
+      inactiveBorderColor = { fg = "FloatBorder" },
+      selectedLineBgColor = { bg = "Visual" },
+      optionsTextColor = { fg = "Function" },
+      unstagedChangesColor = { fg = "DiagnosticError" },
+      defaultFgColor = { fg = "Normal" },
+    },
+    win = {
+      border = "rounded",
+      wo = {
+        winhighlight = "NormalFloat:NormalFloat,FloatBorder:FloatBorder",
+      },
+    },
+  },
   bufdelete = { enabled = true },
   notifier = { enabled = true },
 })
@@ -216,6 +362,8 @@ local ts_parsers = {
   "c",
   "lua",
   "c_sharp",
+  "java",
+  "xml",
   "json",
   "markdown",
   "regex",
@@ -330,8 +478,11 @@ require("mason-lspconfig").setup({
   automatic_enable = false, -- Enabled explicitly via vim.lsp.enable below
 })
 
--- Auto-ensure formatters via mason-registry on startup (no extra plugin needed)
+-- Auto-ensure formatters & special LSPs via mason-registry on startup (no extra plugin needed)
+-- Note: jdtls is installed here and launched on-demand by nvim-jdtls on FileType java
+-- (do NOT add jdtls to lsp_servers above or two jdtls instances will attach).
 local mason_tools = {
+  "jdtls",
   "stylua",
   "prettierd",
   "shfmt",
@@ -398,6 +549,122 @@ vim.lsp.config("gdscript", {
   root_markers = { "project.godot", ".git" },
 })
 
+-- Java (Eclipse JDTLS via nvim-jdtls): lazy FileType-triggered setup with per-project
+-- workspace cache, automatic Lombok support, decompiled JAR navigation, and refactorings.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("UserJavaLsp", { clear = true }),
+  pattern = "java",
+  callback = function(ev)
+    local ok_jdtls, jdtls = pcall(require, "jdtls")
+    if not ok_jdtls then
+      return
+    end
+
+    local jdtls_bin = vim.fn.exepath("jdtls")
+    if jdtls_bin == "" then
+      vim.notify("jdtls not installed yet — check :Mason (requires JDK 21+)", vim.log.levels.WARN)
+      return
+    end
+
+    local root_dir = vim.fs.root(ev.buf, {
+      "mvnw",
+      "gradlew",
+      "pom.xml",
+      "build.gradle",
+      "build.gradle.kts",
+      "settings.gradle",
+      "settings.gradle.kts",
+      ".git",
+    }) or vim.fn.fnamemodify(vim.api.nvim_buf_get_name(ev.buf), ":p:h")
+
+    local project_name = vim.fn.fnamemodify(root_dir, ":t")
+      .. "-"
+      .. vim.fn.sha256(root_dir):sub(1, 12)
+    local jdtls_cache = vim.fn.stdpath("cache") .. "/jdtls"
+    local config_dir = jdtls_cache .. "/config/" .. project_name
+    local workspace_dir = jdtls_cache .. "/workspace/" .. project_name
+
+    local cmd = {
+      jdtls_bin,
+      "-configuration",
+      config_dir,
+      "-data",
+      workspace_dir,
+    }
+
+    -- Attach Lombok automatically if bundled by Mason's jdtls package
+    local mason_root = vim.env.MASON or (vim.fn.stdpath("data") .. "/mason")
+    for _, candidate in ipairs({
+      mason_root .. "/share/jdtls/lombok.jar",
+      mason_root .. "/packages/jdtls/lombok.jar",
+    }) do
+      if vim.uv.fs_stat(candidate) then
+        cmd[#cmd + 1] = "--jvm-arg=-javaagent:" .. candidate
+        break
+      end
+    end
+
+    local extended_caps = vim.deepcopy(jdtls.extendedClientCapabilities or {})
+    extended_caps.classFileContentsSupport = true
+    extended_caps.resolveAdditionalTextEditsSupport = true
+
+    jdtls.start_or_attach({
+      cmd = cmd,
+      root_dir = root_dir,
+      capabilities = blink.get_lsp_capabilities(),
+      init_options = {
+        extendedClientCapabilities = extended_caps,
+        bundles = {},
+      },
+      settings = {
+        java = {
+          eclipse = { downloadSources = true },
+          maven = { downloadSources = true },
+          configuration = {
+            updateBuildConfiguration = "interactive",
+            -- Optional: register additional JDKs for projects targeting older Java versions:
+            -- runtimes = {
+            --   { name = "JavaSE-17", path = "/path/to/jdk-17" },
+            --   { name = "JavaSE-21", path = "/path/to/jdk-21" },
+            -- },
+          },
+          signatureHelp = { enabled = true },
+          contentProvider = { preferred = "fernflower" },
+          implementationsCodeLens = { enabled = true },
+          referencesCodeLens = { enabled = true },
+          references = { includeDecompiledSources = true },
+          inlayHints = { parameterNames = { enabled = "all" } },
+          completion = {
+            favoriteStaticMembers = {
+              "org.hamcrest.MatcherAssert.assertThat",
+              "org.hamcrest.Matchers.*",
+              "org.hamcrest.CoreMatchers.*",
+              "org.junit.jupiter.api.Assertions.*",
+              "java.util.Objects.requireNonNull",
+              "java.util.Objects.requireNonNullElse",
+              "org.mockito.Mockito.*",
+            },
+            importOrder = { "java", "javax", "com", "org" },
+          },
+          sources = {
+            organizeImports = {
+              starThreshold = 9999,
+              staticStarThreshold = 9999,
+            },
+          },
+          codeGeneration = {
+            toString = {
+              template = "${object.className}{${member.name()}=${member.value}, ${otherMembers}}",
+            },
+            useBlocks = true,
+          },
+          format = { enabled = true },
+        },
+      },
+    })
+  end,
+})
+
 -- Filetype-triggered activation (servers stay dormant until matching file opens)
 vim.lsp.enable(lsp_servers)
 vim.lsp.enable("gdscript")
@@ -430,6 +697,7 @@ require("conform").setup({
     c = { "clang-format" },
     cpp = { "clang-format" },
     cs = { "csharpier" },
+    -- java uses jdtls built-in formatter via lsp_format = "fallback"
   },
   format_on_save = function()
     if not vim.g.autoformat then
@@ -590,7 +858,8 @@ keymaps.setup({ open_hints = open_hints })
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspKeymaps", { clear = true }),
   callback = function(ev)
-    keymaps.setup_lsp(ev.buf)
+    local client = ev.data and ev.data.client_id and vim.lsp.get_client_by_id(ev.data.client_id) or nil
+    keymaps.setup_lsp(ev.buf, client)
   end,
 })
 
@@ -608,5 +877,6 @@ wk.add({
   { "<leader>f", group = "Files / Focus" },
   { "<leader>g", group = "Git" },
   { "<leader>t", group = "Terminal" },
+  { "<leader>u", group = "UI / Theme" },
   { "<leader>y", group = "Yank" },
 })
